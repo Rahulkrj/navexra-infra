@@ -10,7 +10,12 @@ volumes:
 
 services:
   n8n:
-    image: n8nio/n8n:2.29.10
+    # Custom image: stock n8n + exceljs/jszip for Code nodes (see n8n/Dockerfile)
+    build:
+      context: ./n8n
+      args:
+        N8N_VERSION: 2.29.10
+    image: navexra/n8n:2.29.10-exceljs
     container_name: n8n
     restart: unless-stopped
     networks:
@@ -45,7 +50,12 @@ services:
       TZ: ${N8N_TIMEZONE:-UTC}
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_HIRING_BANNER_ENABLED: "false"
-      NODE_FUNCTION_ALLOW_BUILTIN: crypto	
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+      # --- Code node: external modules + headroom for large Excel files ---
+      NODE_FUNCTION_ALLOW_EXTERNAL: exceljs,jszip
+      N8N_RUNNERS_MAX_OLD_SPACE_SIZE: "2048"
+      N8N_RUNNERS_TASK_TIMEOUT: "900"
+      N8N_DEFAULT_BINARY_DATA_MODE: filesystem
     stop_grace_period: 30s
     logging:
       driver: json-file
@@ -55,8 +65,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.4"
-          memory: 768M
+          cpus: "1.5"
+          memory: 3072M
         reservations:
           cpus: "0.05"
           memory: 128M
