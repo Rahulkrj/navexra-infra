@@ -55,6 +55,7 @@ services:
       NODE_FUNCTION_ALLOW_EXTERNAL: exceljs,jszip
       N8N_RUNNERS_MAX_OLD_SPACE_SIZE: "2048"
       N8N_RUNNERS_TASK_TIMEOUT: "900"
+      N8N_RUNNERS_HEARTBEAT_INTERVAL: "300"
       N8N_DEFAULT_BINARY_DATA_MODE: filesystem
     stop_grace_period: 30s
     logging:
